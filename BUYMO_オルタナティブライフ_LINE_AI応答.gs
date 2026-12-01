@@ -5,7 +5,9 @@
    BUYMO の本番 GAS とは別プロジェクトとして作る（車買取側に影響を出さない）。
 
    ■ スクリプトプロパティ（プロジェクトの設定 → スクリプト プロパティ）
-     OPENROUTER_API_KEY        : OpenRouter の API キー（必須。BUYMO の本番 GAS と同じ名前）
+     ANTHROPIC_API_KEY         : Claude API（Anthropic）の API キー（console.anthropic.com で作る）。入れると Claude API に直接つなぐ
+     CLAUDE_MODEL              : Claude API で使うモデル（任意・既定 claude-opus-5-5）
+     OPENROUTER_API_KEY        : OpenRouter の API キー（ANTHROPIC_API_KEY がないときだけ使う）
      LINE_CHANNEL_ACCESS_TOKEN : 「中古車投資ビジネス」のチャネルアクセストークン（長期）（必須）
      WEBHOOK_TOKEN             : Webhook URL の末尾 ?token= に付ける合言葉（setup() を実行すると自動で作られる）
      SLACK_WEBHOOK_URL         : 引き継ぎ・資料請求を本部に知らせる Slack の Incoming Webhook（任意）
@@ -32,7 +34,8 @@
 var APP_URL = 'https://miniapp.line.me/2012192113-CdcRu3Vi';   // ミニアプリ「オルタナティブライフ」
 var PARTNER_URL = 'https://buymo.me/buymo-partner.html';
 var SITE_URL = 'https://buymo.me/';
-var DEFAULT_MODEL = 'anthropic/claude-haiku-4-5';
+var DEFAULT_MODEL = 'anthropic/claude-haiku-4-5';   // OpenRouter のとき
+var CLAUDE_DEFAULT_MODEL = 'claude-opus-5-5';        // Claude API に直接つなぐとき
 var PAUSE_HOURS = 24;          // 本部の画面で「AIを止めて担当者が対応」を押したとき、AI が返信しない時間
 // 引き継ぎ（「担当者と話したい」など）のときに AI を止めるか。false：止めない（本部に知らせるだけで、AI はそのまま返事を続ける）
 // true にすると以前の動き（引き継ぐと、その方への AI の返信を PAUSE_HOURS 時間止める）
@@ -392,10 +395,66 @@ function resumeAllAI() {
 /* ============================================================
    AI（OpenRouter 経由。BUYMO の本番 GAS と同じ呼び出し方）
    ============================================================ */
+// Claude API（Anthropic Messages API）に直接つなぐ
+function askClaude_(messages, props) {
+  var model = String(props.getProperty('CLAUDE_MODEL') || CLAUDE_DEFAULT_MODEL).trim();
+  // 会話は user から始め、同じ役割が続くときはまとめる
+  var msgs = [];
+  messages.forEach(function (m) {
+    var role = m.role === 'assistant' ? 'assistant' : 'user';
+    var text = String(m.content || '').trim();
+    if (!text) return;
+    if (!msgs.length && role === 'assistant') return;
+    var last = msgs[msgs.length - 1];
+    if (last && last.role === role) last.content += '\n' + text;
+    else msgs.push({ role: role, content: text });
+  });
+  if (!msgs.length) return null;
+  try {
+    var res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
+      method: 'post',
+      contentType: 'application/json',
+      headers: {
+        'x-api-key': props.getProperty('ANTHROPIC_API_KEY'),
+        'anthropic-version': '2026-10-21',
+        'anthropic-beta': 'server-side-fallback-2026-07-01'   // 安全のための自動判定で断られたとき、別のモデルで答え直す
+      },
+      payload: JSON.stringify({
+        model: model,
+        max_tokens: 4000,
+        system: systemPrompt_() + namePart_(),
+        output_config: { effort: 'low' },   // トークの短い受け答え：速く・安く
+        fallbacks: 'default',
+        messages: msgs
+      }),
+      muteHttpExceptions: true
+    });
+    var code = res.getResponseCode();
+    if (code !== 200) {
+      Logger.log('Claude API ' + code + ': ' + res.getContentText().slice(0, 500));
+      var why = code === 401 ? 'API キーが正しくありません' : code === 429 ? '使いすぎの制限にかかりました' : code === 529 || code >= 500 ? 'Claude 側が混み合っています' : code === 400 ? 'リクエストの形が正しくありません' : '';
+      reportError_('AIの返事（Claude API）', 'HTTP ' + code + (why ? '（' + why + '）' : ''), res.getContentText().slice(0, 300));
+      return null;
+    }
+    var data = JSON.parse(res.getContentText());
+    if (data.stop_reason === 'refusal') {
+      return 'すみません、その内容にはお答えできません。副業や加盟のことなら、お気軽にどうぞ。';
+    }
+    var text = (data.content || []).filter(function (b) { return b.type === 'text'; })
+      .map(function (b) { return b.text; }).join('').trim();
+    return text || null;
+  } catch (err) {
+    Logger.log('askClaude_: ' + err.message);
+    reportError_('AIの返事', err);
+    return null;
+  }
+}
+
 function askAI_(messages) {
   var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('ANTHROPIC_API_KEY')) return askClaude_(messages, props);
   var apiKey = props.getProperty('OPENROUTER_API_KEY');
-  if (!apiKey) { Logger.log('OPENROUTER_API_KEY が未設定'); return null; }
+  if (!apiKey) { Logger.log('ANTHROPIC_API_KEY（または OPENROUTER_API_KEY）が未設定'); return null; }
   var model = props.getProperty('AI_MODEL') || DEFAULT_MODEL;
 
   try {
@@ -785,11 +844,14 @@ function setup() {
     props.setProperty('WEBHOOK_TOKEN', Utilities.getUuid().replace(/-/g, ''));
   }
   Logger.log('Webhook URL の末尾に付ける文字：?token=' + props.getProperty('WEBHOOK_TOKEN'));
-  ['OPENROUTER_API_KEY', 'LINE_CHANNEL_ACCESS_TOKEN', 'SLACK_WEBHOOK_URL', 'LINEWORKS_WEBHOOK_URL'].forEach(function (k) {
+  ['ANTHROPIC_API_KEY', 'OPENROUTER_API_KEY', 'LINE_CHANNEL_ACCESS_TOKEN', 'SLACK_WEBHOOK_URL', 'LINEWORKS_WEBHOOK_URL'].forEach(function (k) {
     Logger.log(k + ': ' + (props.getProperty(k) ? '設定済み' : '★未設定'));
   });
   Logger.log('通知メールの送り先: ' + (props.getProperty('NOTIFY_EMAIL') || Session.getEffectiveUser().getEmail() + '（このGASの持ち主）'));
-  Logger.log('AI_MODEL: ' + (props.getProperty('AI_MODEL') || DEFAULT_MODEL + '（既定）'));
+  if (props.getProperty('ANTHROPIC_API_KEY')) Logger.log('AI：Claude API に直接つなぎます（' + (props.getProperty('CLAUDE_MODEL') || CLAUDE_DEFAULT_MODEL) + '）');
+  else Logger.log('AI：OpenRouter を使います（' + (props.getProperty('AI_MODEL') || DEFAULT_MODEL) + '）');
+  var ak = String(props.getProperty('ANTHROPIC_API_KEY') || '');
+  if (ak && ak.indexOf('sk-ant-') !== 0) Logger.log('⚠ ANTHROPIC_API_KEY の値が sk-ant- で始まっていません。コピーし直してください');
 }
 
 // AI の回答だけを試す（LINE には送らない）
@@ -949,9 +1011,9 @@ function healthReport_(withAI) {
   // AI
   if (withAI) {
     var ans = askAI_([{ role: 'user', content: '動作確認です。「OK」とだけ答えてください。' }]);
-    add(ans ? 'ok' : 'ng', 'AI', ans ? 'AI が返事をしています' : 'AI が返事をしません。OpenRouter の残高・API キーを確認してください');
+    add(ans ? 'ok' : 'ng', 'AI', ans ? 'AI が返事をしています' : 'AI が返事をしません。' + (props.getProperty('ANTHROPIC_API_KEY') ? 'Claude API のキー・残高' : 'OpenRouter の残高・API キー') + 'を確認してください');
   }
-  if (!props.getProperty('OPENROUTER_API_KEY')) add('ng', 'AI', 'OPENROUTER_API_KEY が未設定です');
+  if (!props.getProperty('ANTHROPIC_API_KEY') && !props.getProperty('OPENROUTER_API_KEY')) add('ng', 'AI', 'ANTHROPIC_API_KEY（または OPENROUTER_API_KEY）が未設定です');
 
   // メールの残り送信数
   try {
