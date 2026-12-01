@@ -435,3 +435,10 @@ LINE の表示名とは別に、お客様の本名を LINE と結びつけます
 2. 「コード.gs」も最新に入れ替える
 3. 関数 `setupNames` を実行（「お客様のお名前」シートができ、説明会などで入力済みのお名前をまとめて結びつけます）
 4. 「デプロイを管理」→ 鉛筆 →「新バージョン」
+
+## AI を Claude API に直接つなぐ（任意）
+スクリプトプロパティに `ANTHROPIC_API_KEY`（console.anthropic.com で作る、`sk-ant-` で始まるキー）を入れると、OpenRouter ではなく Claude API に直接つなぎます。入れていなければ、今までどおり `OPENROUTER_API_KEY` を使います。
+- モデルを変えたいときだけ `CLAUDE_MODEL` を入れる（既定 `claude-opus-5-5`）
+- 入れたら、関数 `setup` を実行 → ログに「AI：Claude API に直接つなぎます」と出ればOK。`testAI` で返事も確かめられます
+- 「コード.gs」を最新に入れ替え、「新バージョン」でデプロイしてから使ってください
+

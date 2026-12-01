@@ -883,6 +883,7 @@ function handleBot(p) {
 }
 
 function callClaude(messages, system) {
+  if (typeof claudeDirect_ === 'function' && getProp('ANTHROPIC_API_KEY')) return claudeDirect_(messages, system);   // Claude直結.gs
   var apiKey = getApiKey();
   if (!apiKey) return null;
   try {
