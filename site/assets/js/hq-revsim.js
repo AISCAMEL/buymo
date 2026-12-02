@@ -31,7 +31,7 @@
     aucAvgProfit: 200000,
     aucSysFee:    FEES.auctionSystemFee,
     newStores:    1,
-    joiningFee:   300000,
+    joiningFee:   500000,
     dataCount:    autoReferrals() || 30,
     dataUnit:     1000,
     adCost:       200000
