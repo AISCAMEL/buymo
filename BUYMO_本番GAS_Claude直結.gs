@@ -2,7 +2,7 @@
    BUYMO 本番 GAS — ホームページのチャット・接客アシストを Claude API に直接つなぐ（Claude直結.gs）
    ------------------------------------------------------------
    本番 GAS（サイト・案件ボード）に「新しいファイル」として足す（ファイル名「Claude直結」）。
-   元からある「コード.gs」の callClaude の先頭に、次の1行を足す：
+   元からある「コード.gs」の AI を呼ぶ関数（新しい版は callClaude、古い版は callOpenRouter）の先頭に、次の1行を足す：
        if (typeof claudeDirect_ === 'function' && claudeKey_()) return claudeDirect_(messages, system);
    （このファイルは、ほかのファイルの関数を使わずに動く。本番 GAS の版が違っても使える）
    スクリプトプロパティ ANTHROPIC_API_KEY が入っていれば Claude API、なければ今までどおり OpenRouter を使う。
@@ -71,11 +71,14 @@ function testClaudeDirect() {
   if (k.indexOf('sk-ant-') !== 0) Logger.log('⚠ ANTHROPIC_API_KEY の値が sk-ant- で始まっていません。コピーし直してください');
   var a = claudeDirect_([{ role: 'user', content: '動作確認です。「OK」とだけ答えてください。' }], 'あなたは動作確認の係です。');
   Logger.log(a ? '✓ Claude API の返事：' + a : '✗ 返事がありません（キー・残高を確認）');
-  // callClaude に1行を足したかの確認
-  if (typeof callClaude !== 'function') {
-    Logger.log('★ コード.gs に callClaude が見つかりません。チャットの AI を呼んでいる関数の名前（OpenRouter を呼んでいるところ）を教えてください');
+  // AI を呼ぶ関数（新しい版は callClaude、古い版は callOpenRouter）に1行を足したかの確認
+  var name = typeof callClaude === 'function' ? 'callClaude' : typeof callOpenRouter === 'function' ? 'callOpenRouter' : '';
+  if (!name) {
+    Logger.log('★ コード.gs に callClaude も callOpenRouter も見つかりません。「openrouter」で検索して、その少し上の function の行を教えてください');
     return;
   }
-  var src = String(callClaude);
-  Logger.log(src.indexOf('claudeDirect_') >= 0 ? '✓ callClaude から Claude API を使う設定になっています' : '★ コード.gs の callClaude の先頭に1行を足してください（このファイルの上の説明）');
+  var src = String(name === 'callClaude' ? callClaude : callOpenRouter);
+  Logger.log(src.indexOf('claudeDirect_') >= 0
+    ? '✓ ' + name + ' から Claude API を使う設定になっています（ホームページのチャットは Claude で動きます）'
+    : '★ コード.gs の「function ' + name + '(messages, system) {」のすぐ下の行に、1行を足してください');
 }
