@@ -3,15 +3,20 @@
    ------------------------------------------------------------
    本番 GAS（サイト・案件ボード）に「新しいファイル」として足す（ファイル名「Claude直結」）。
    元からある「コード.gs」の callClaude の先頭に、次の1行を足す：
-       if (typeof claudeDirect_ === 'function' && getProp('ANTHROPIC_API_KEY')) return claudeDirect_(messages, system);
+       if (typeof claudeDirect_ === 'function' && claudeKey_()) return claudeDirect_(messages, system);
+   （このファイルは、ほかのファイルの関数を使わずに動く。本番 GAS の版が違っても使える）
    スクリプトプロパティ ANTHROPIC_API_KEY が入っていれば Claude API、なければ今までどおり OpenRouter を使う。
    CLAUDE_MODEL（任意）：使うモデル。空なら claude-opus-5-5
    ============================================================ */
 
+// スクリプトプロパティを読む（このファイルだけで完結させるため、自前で持つ）
+function claudeProp_(k) { return String(PropertiesService.getScriptProperties().getProperty(k) || '').trim(); }
+function claudeKey_() { return claudeProp_('ANTHROPIC_API_KEY'); }
+
 function claudeDirect_(messages, system) {
-  var key = String(getProp('ANTHROPIC_API_KEY') || '').trim();
+  var key = claudeKey_();
   if (!key) return null;
-  var model = String(getProp('CLAUDE_MODEL') || 'claude-opus-5-5').trim();
+  var model = claudeProp_('CLAUDE_MODEL') || 'claude-opus-5-5';
   // 会話は user から始め、同じ役割が続くときはまとめる
   var msgs = [];
   (messages || []).forEach(function (m) {
@@ -61,12 +66,16 @@ function claudeDirect_(messages, system) {
 
 // エディタから実行：Claude API につながるか（ログに返事が出ればOK）
 function testClaudeDirect() {
-  var k = String(getProp('ANTHROPIC_API_KEY') || '');
+  var k = claudeKey_();
   if (!k) { Logger.log('✗ スクリプトプロパティ ANTHROPIC_API_KEY が入っていません'); return; }
   if (k.indexOf('sk-ant-') !== 0) Logger.log('⚠ ANTHROPIC_API_KEY の値が sk-ant- で始まっていません。コピーし直してください');
   var a = claudeDirect_([{ role: 'user', content: '動作確認です。「OK」とだけ答えてください。' }], 'あなたは動作確認の係です。');
   Logger.log(a ? '✓ Claude API の返事：' + a : '✗ 返事がありません（キー・残高を確認）');
   // callClaude に1行を足したかの確認
+  if (typeof callClaude !== 'function') {
+    Logger.log('★ コード.gs に callClaude が見つかりません。チャットの AI を呼んでいる関数の名前（OpenRouter を呼んでいるところ）を教えてください');
+    return;
+  }
   var src = String(callClaude);
   Logger.log(src.indexOf('claudeDirect_') >= 0 ? '✓ callClaude から Claude API を使う設定になっています' : '★ コード.gs の callClaude の先頭に1行を足してください（このファイルの上の説明）');
 }
