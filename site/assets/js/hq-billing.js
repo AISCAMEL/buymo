@@ -66,7 +66,7 @@
   function defaults(name, month) {
     var rec = payments[name] || {};
     var monthly = Number(rec.monthly);
-    if (!monthly && monthly !== 0) monthly = Number(FEES.franchiseMonthly) || 35000;
+    if (!monthly && monthly !== 0) monthly = Number(FEES.franchiseMonthly) || 30000;
     var refc = referralCount(name, month);
     return {
       monthly: monthly,

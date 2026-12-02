@@ -10,7 +10,7 @@
   var host = document.getElementById('revSim');
   if (!host || !window.HQ) return;
 
-  var FEES = HQ.FEES || { franchiseMonthly: 35000, auctionSystemFee: 10000, auctionRate: 0.05 };
+  var FEES = HQ.FEES || { franchiseMonthly: 30000, auctionSystemFee: 10000, auctionRate: 0.05 };
   var yen = HQ.yen || function (n) { return '¥' + (Number(n) || 0).toLocaleString('ja-JP'); };
 
   function thisMonthKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1); }

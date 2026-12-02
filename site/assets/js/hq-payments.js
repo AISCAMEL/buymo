@@ -23,7 +23,7 @@
   function rec(name) {
     if (!db[name]) {
       var s = stores.filter(function (x) { return x.name === name; })[0] || {};
-      var defMonthly = (window.HQ && HQ.FEES && HQ.FEES.franchiseMonthly) || 35000;
+      var defMonthly = (window.HQ && HQ.FEES && HQ.FEES.franchiseMonthly) || 30000;
       db[name] = { joinDate: s.joinDate || '', years: 5, monthly: defMonthly, payments: [] };
     }
     if (!db[name].payments) db[name].payments = [];

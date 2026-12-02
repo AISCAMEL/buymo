@@ -58,7 +58,7 @@ window.RCLINE = (function () {
           ev(2, 'consult', '説明会のあと「個別相談で詳しく聞く」を選択'), ev(2, 'staff', '本部にメールで通知・AIの返信を停止')] },
       { userId: 'U002', lineName: 'みほ', realName: '佐藤 美穂', nameSource: '申込', nameDone: false, firstAt: now - 4 * DAY, lastAt: now - 0.5 * HOUR, paused: false,
         seminar: { day: md(now - 0.4 * DAY), status: '申込', pct: 100 },
-        timeline: [ev(96, 'friend'), ev(95, 'user', '初期費用はいくらぐらい？'), ev(95, 'ai', '加盟金50万円と保証金10.5万円（税別）です。毎月の固定費は4万円で…'),
+        timeline: [ev(96, 'friend'), ev(95, 'user', '初期費用はいくらぐらい？'), ev(95, 'ai', '加盟金50万円と保証金9万円（税別）です。毎月の固定費は3.5万円で…'),
           ev(30, 'seminar_book', '説明会を予約（' + md(now - 0.4 * DAY) + '）'), ev(9, 'seminar_watch', '説明会を最後まで視聴（100%）'), ev(0.5, 'apply', '加盟を申し込み（東京都・会社員）')] },
       { userId: 'U003', lineName: 'いちろう', firstAt: now - 1 * DAY, lastAt: now - 3 * HOUR, paused: true, pauseLeft: 21,
         timeline: [ev(24, 'friend'), ev(5, 'user', '出張は必要ですか？'), ev(5, 'ai', 'お客様のご自宅への出張査定が中心です。写真だけのオンライン査定もあります…'),

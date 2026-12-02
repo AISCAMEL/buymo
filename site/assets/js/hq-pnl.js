@@ -26,7 +26,7 @@
     stores.forEach(function (s) {
       var rec = payments[s.name] || {};
       var saved = (st.rows && st.rows[s.name]) || {};
-      var monthly = saved.monthly != null ? Number(saved.monthly) : (Number(rec.monthly) || Number(FEES.franchiseMonthly) || 35000);
+      var monthly = saved.monthly != null ? Number(saved.monthly) : (Number(rec.monthly) || Number(FEES.franchiseMonthly) || 30000);
       var refc = referrals.filter(function (r) { return r.partner === s.name && ym(r.month || r.date) === month; }).length;
       var referral = saved.referral != null ? Number(saved.referral) : refc * 1000;
       var auction = (Number(saved.auctionsys) || 0) + (Number(saved.auctionfee) || 0);

@@ -37,7 +37,7 @@
     return '<span class="st-badge">加盟 ' + t.y + '年' + t.m + 'ヶ月<small>（' + t.days + '日）</small></span>';
   }
   function tenureBlock(s) {
-    var monthly = Number(s.monthly) || (HQ.FEES && HQ.FEES.franchiseMonthly) || 35000;
+    var monthly = Number(s.monthly) || (HQ.FEES && HQ.FEES.franchiseMonthly) || 30000;
     var cc = cancelCalc(s.joinDate, s.expireDate, monthly);
     var html = '<div class="store-tenure">' + tenureBadge(s.joinDate);
     if (cc) {
