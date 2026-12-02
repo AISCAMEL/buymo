@@ -258,3 +258,4 @@ h1,h2,h3{line-height:1.4;margin:0;font-weight:800;letter-spacing:.01em}
   .pts,.calc{grid-template-columns:1fr}
   .calc-out{grid-column:auto;grid-row:auto}
 }
+a.stat{color:#fff;text-decoration:none}a.stat:hover{background:rgba(255,255,255,.06)}
