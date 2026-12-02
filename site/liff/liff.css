@@ -654,3 +654,44 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sun);bac
 .ob-ses.is-on b,.ob-ses.is-on small{color:#fff}
 .ob-ses:disabled{opacity:.5}
 .ob-ses:disabled small{color:var(--sub)}
+
+/* ============================================================
+   2026-12 シンプル・実写版（alt.buymo.me と同じトーン）
+   イラスト・装飾フォント・グラデーションをやめ、白地＋写真＋1色のアクセントに
+   ============================================================ */
+:root{
+  --navy:#16202C; --navy-2:#2A3644;
+  --sun:#F26B3A; --sun-2:#F26B3A; --sun-wash:#FDEDE6;
+  --mint:#EEF1F4; --mint-wash:#F1F4F6; --leaf:#13897C;
+  --bg:#FFFFFF; --sand:#F6F4F1; --text:#16202C; --sub:#5A6575; --border:#E8E4DE;
+  --shadow:none; --shadow-md:0 6px 18px rgba(22,32,44,.08);
+  --f-body:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',Meiryo,sans-serif;
+  --f-head:var(--f-body); --f-latin:var(--f-body); --f-mark:var(--f-body);
+}
+.brand-mark{font-style:normal;font-weight:800;letter-spacing:.02em}
+.sec-kicker{font-style:normal;font-weight:700;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--sun)}
+.hero-title,.sec-title,.sub-title,.page-title,.flow h3,.cta-kicker,.talk-card h3{font-weight:800;letter-spacing:0}
+.hero-title em{background:none;color:var(--sun)}
+.eyebrow .dot{box-shadow:none}
+.btn-sun{background:var(--sun);color:#fff;box-shadow:none}
+.btn-sun .ico{color:#fff}
+.btn{box-shadow:none}
+/* ヒーローの写真 */
+.hero{padding-top:22px}
+.hero-photo{margin:16px -20px 16px}
+.hero-photo img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.hero-trust li{color:var(--navy);background:var(--sand)}
+/* しくみ：写真つきのステップ */
+.flow li{align-items:stretch;padding:0;overflow:hidden;gap:0;box-shadow:none;border:1px solid var(--border)}
+.flow li > div{padding:14px 16px}
+.flow li + li::before{display:none}
+.flow-ph{width:108px;flex:none;object-fit:cover;align-self:stretch;height:auto;min-height:100%}
+/* セクションの写真 */
+.sec-photo{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:16px;margin:0 0 16px}
+/* カード類を平らに */
+.support li,.faq details,.stairs li,.fits,.compare-wrap,.talk-card{box-shadow:none;border:1px solid var(--border)}
+.cta-card{background:var(--navy);box-shadow:none}
+.cta-card::after{display:none}
+.talk-card img{width:92px;height:116px;object-fit:cover;border-radius:12px;flex:none}
+.page-head-img img{width:96px;height:96px;object-fit:cover;border-radius:50%}
+.page-head-img img{flex:none}.talk-card{gap:14px}

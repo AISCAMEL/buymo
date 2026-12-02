@@ -138,9 +138,9 @@ OA_BASIC_ID: '@xxxxxxxx',
 
 | エリア | 表示 | アクション | 値 |
 |---|---|---|---|
-| A（上） | 本業はそのまま。もうひとつの収入を。／無料で資料を受け取る | リンク | `https://miniapp.line.me/{LIFF_ID}?view=apply` |
+| A（上） | 本業はそのまま。週末から始める副業。／無料の動画説明会を予約 | リンク | `https://miniapp.line.me/{LIFF_ID}?view=seminar` |
 | B（左下） | スタイル診断（4問・約1分） | リンク | `https://miniapp.line.me/{LIFF_ID}?view=check` |
-| C（中下） | 仕組み・Q&A | リンク | `https://miniapp.line.me/{LIFF_ID}?view=home&sec=faq` |
+| C（中下） | 費用・しくみ（Q&A） | リンク | `https://miniapp.line.me/{LIFF_ID}?view=home&sec=faq` |
 | D（右下） | トーク相談 | テキスト | `副業パートナーについて相談したいです` |
 
 マイページはアプリ下部のタブから開けるため、リッチメニューには入れず、見込みの方が知りたい「仕組み・Q&A」を置いています。
@@ -178,7 +178,7 @@ site/liff/
   config.js                LIFF ID・送信先・各URL
   richmenu/richmenu.html   リッチメニュー画像の元データ
   richmenu/richmenu-large.jpg  リッチメニュー画像（2500×1686）
-  img/                     LIFF用に軽くしたイラスト・マスコット（元画像は assets/img/buymo/）
+  img/                     LIFF用の写真（元画像は site/alt/img/）
 ```
 
 診断のスタイルと目安（月間買取台数・稼働）は `liff-app.js` の `STYLES` にまとめてあります。加盟店募集ページの「収益の考え方」を変えたときは、ここも合わせて更新してください。
