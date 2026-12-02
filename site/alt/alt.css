@@ -218,3 +218,15 @@ h1,h2,h3{line-height:1.4;margin:0;font-weight:800;letter-spacing:.01em}
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}
 .reveal.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+/* 規約などのページ */
+.doc-hd{background:var(--ink);color:#fff;padding:110px 0 46px}
+.doc-hd h1{font-size:clamp(24px,3.4vw,34px)}
+.doc-hd a{color:rgba(255,255,255,.8);font-size:14px}
+.doc{max-width:860px;padding:48px 20px 90px}
+.doc h2{font-size:19px;margin:34px 0 10px;padding-left:12px;border-left:4px solid var(--main)}
+.doc p,.doc li{color:#333;font-size:15px}
+.doc dl{display:grid;grid-template-columns:190px 1fr;margin:0;border-top:1px solid var(--line)}
+.doc dt{font-weight:700;padding:12px;background:var(--cream);border-bottom:1px solid var(--line)}
+.doc dd{margin:0;padding:12px;border-bottom:1px solid var(--line)}
+@media(max-width:640px){.doc dl{grid-template-columns:1fr}.doc dt{border-bottom:0;padding-bottom:4px}}
