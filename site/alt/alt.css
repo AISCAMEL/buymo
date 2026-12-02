@@ -230,3 +230,31 @@ h1,h2,h3{line-height:1.4;margin:0;font-weight:800;letter-spacing:.01em}
 .doc dt{font-weight:700;padding:12px;background:var(--cream);border-bottom:1px solid var(--line)}
 .doc dd{margin:0;padding:12px;border-bottom:1px solid var(--line)}
 @media(max-width:640px){.doc dl{grid-template-columns:1fr}.doc dt{border-bottom:0;padding-bottom:4px}}
+/* お金：税込表示・1台の例・シミュレーション */
+.kv small{display:block;font-size:12px;color:var(--sub);font-weight:500}
+.kv b{white-space:nowrap}
+.kv.total{border-bottom:2px solid var(--ink);font-weight:800}
+.kv.hl b,.tbl td.hl b,.calc-out .hl b{color:var(--main);font-size:1.1em}
+.car{background:var(--cream);border-radius:16px;padding:14px 16px 4px;margin-bottom:12px}
+.car>b{display:block;font-size:15px;margin-bottom:2px}
+.car .kv:last-child{border:0}
+.sim{margin-top:20px}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.sim .tbl{min-width:620px}
+.sim .tbl td,.sim .tbl th{text-align:right;white-space:nowrap}
+.sim .tbl td:first-child,.sim .tbl th:first-child{text-align:left}
+.sim .tbl small{font-weight:500}
+.pts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.pts p{margin:0;background:var(--cream);border-radius:14px;padding:12px 14px;font-size:14px}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:18px 28px;align-items:start}
+.calc label{display:block;font-weight:700;font-size:15px}
+.calc output{color:var(--main);font-size:1.2em}
+.calc input[type=range]{width:100%;margin-top:8px;accent-color:var(--main)}
+.calc-out{grid-row:span 2;grid-column:2;background:var(--cream);border-radius:16px;padding:8px 16px}
+.calc-out div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.calc-out div:last-child{border:0}
+.calc>*{min-width:0}
+@media (max-width:760px){
+  .pts,.calc{grid-template-columns:1fr}
+  .calc-out{grid-column:auto;grid-row:auto}
+}
