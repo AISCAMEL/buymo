@@ -259,11 +259,16 @@ h1,h2,h3{line-height:1.4;margin:0;font-weight:800;letter-spacing:.01em}
   .calc-out{grid-column:auto;grid-row:auto}
 }
 a.stat{color:#fff;text-decoration:none}a.stat:hover{background:rgba(255,255,255,.06)}
-/* 案件は本部から */
-.leads{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.leads li{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px}
-.leads b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--main);color:#fff;font-size:15px;margin-bottom:12px}
-.leads h3{font-size:18px;margin:0 0 6px}
-.leads p{margin:0;color:var(--sub);font-size:14px}
+/* 案件は本部から（2つのルート） */
+.leads2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.leads2>*{min-width:0}
+.lr{background:#fff;border:1px solid var(--line);border-radius:22px;padding:28px}
+.lr-main{border:2px solid var(--main)}
+.lr-tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.06em;color:#fff;background:var(--ink);border-radius:999px;padding:4px 12px;margin-bottom:12px}
+.lr-main .lr-tag{background:var(--main)}
+.lr h3{font-size:20px;line-height:1.5;margin:0 0 10px}
+.lr h3 em{font-style:normal;color:var(--main)}
+.lr p{margin:0;color:var(--sub);font-size:15px}
+.lr .lr-note{margin-top:10px;font-size:12px}
 #leads .note{text-align:center;margin-top:18px}
-@media (max-width:760px){.leads{grid-template-columns:1fr}}
+@media (max-width:760px){.leads2{grid-template-columns:1fr}}
