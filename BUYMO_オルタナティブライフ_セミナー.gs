@@ -697,59 +697,79 @@ function mailFooter_(res) {
 }
 
 // LINE のカード（Flex Message）。buttons：[[ラベル, URL], ...]（URL の代わりに文を入れると、その文をトークに送るボタン）
+// デザイン：ミニアプリ・alt.buymo.me と同じ「白地＋写真＋オレンジ1色」。写真をやめるときはスクリプトプロパティ CARD_PHOTOS に off
+var CARD_INK = '#16202C', CARD_SUB = '#5A6575', CARD_ACCENT = '#F26B3A', CARD_LINE = '#E8E4DE';
+var CARD_PHOTO_BASE = 'https://alt.buymo.me/img/card/';
+function cardPhoto_(kicker, title) {
+  var off = String(PropertiesService.getScriptProperties().getProperty('CARD_PHOTOS') || '').toLowerCase() === 'off';
+  if (off) return null;
+  var k = 'seminar';
+  if (/個別相談/.test(kicker || '')) k = 'consult';
+  else if (/開業後/.test(kicker || '') || /開業おめでとう/.test(title || '')) k = 'open';
+  else if (/手続き|研修/.test(kicker || '')) k = 'onboard';
+  return { type: 'image', url: CARD_PHOTO_BASE + k + '.jpg', size: 'full', aspectRatio: '20:13', aspectMode: 'cover' };
+}
+
+function cardBrand_() {
+  return { type: 'text', text: 'ALTERNATIVE LIFE ・ BUYMO', size: 'xxs', weight: 'bold', color: '#9AA3AE', margin: 'lg' };
+}
+
 function card_(title, text, buttons, kicker) {
-  return {
-    type: 'flex',
-    altText: title,
-    contents: {
-      type: 'bubble',
-      body: {
-        type: 'box', layout: 'vertical', spacing: 'md',
-        contents: [
-          { type: 'text', text: kicker || '無料の動画説明会', size: 'xs', weight: 'bold', color: '#17795D' },
-          { type: 'text', text: title, size: 'lg', weight: 'bold', wrap: true, color: '#0F2A4D' },
-          { type: 'text', text: text, size: 'sm', wrap: true, color: '#475467' }
-        ]
-      },
-      footer: cardButtons_(buttons)
-    }
+  var k = kicker || '無料の動画説明会';
+  var bubble = {
+    type: 'bubble', size: 'kilo',
+    body: {
+      type: 'box', layout: 'vertical', spacing: 'md', paddingAll: '20px',
+      contents: [
+        { type: 'text', text: k, size: 'xs', weight: 'bold', color: CARD_ACCENT },
+        { type: 'text', text: title, size: 'lg', weight: 'bold', wrap: true, color: CARD_INK },
+        { type: 'separator', color: CARD_LINE },
+        { type: 'text', text: text, size: 'sm', wrap: true, color: CARD_SUB, lineSpacing: '4px' },
+        cardBrand_()
+      ]
+    },
+    footer: cardButtons_(buttons)
   };
+  var hero = cardPhoto_(k, title);
+  if (hero) bubble.hero = hero;
+  return { type: 'flex', altText: title, contents: bubble };
 }
 
 function cardButtons_(buttons) {
   return {
-    type: 'box', layout: 'vertical', spacing: 'sm',
+    type: 'box', layout: 'vertical', spacing: 'sm', paddingAll: '16px', paddingTop: '0px',
     contents: buttons.map(function (b, i) {
       var act = /^https?:/.test(b[1]) ? { type: 'uri', label: b[0], uri: b[1] } : { type: 'message', label: b[0], text: b[1] };
-      var btn = { type: 'button', style: i === 0 ? 'primary' : 'secondary', height: 'sm', action: act };
-      if (i === 0) btn.color = '#0F2A4D';
+      var btn = { type: 'button', style: i === 0 ? 'primary' : 'link', height: 'sm', action: act };
+      btn.color = i === 0 ? CARD_ACCENT : CARD_INK;
       return btn;
     })
   };
 }
 
-// 代表から届くカード（顔写真・名前つき）
+// 代表から届くカード（顔写真・名前つき。手紙のように写真の大きな見出しは付けない）
 function hostCard_(title, text, buttons) {
   var h = consultCfg_().host;
   var avatar = h.photo
-    ? { type: 'box', layout: 'vertical', width: '52px', height: '52px', cornerRadius: '26px', flex: 0,
+    ? { type: 'box', layout: 'vertical', width: '48px', height: '48px', cornerRadius: '24px', flex: 0,
         contents: [{ type: 'image', url: h.photo, aspectMode: 'cover', aspectRatio: '1:1', size: 'full' }] }
-    : { type: 'box', layout: 'vertical', width: '52px', height: '52px', cornerRadius: '26px', flex: 0, backgroundColor: '#17795D', justifyContent: 'center',
-        contents: [{ type: 'text', text: h.name.charAt(0) || '代', align: 'center', color: '#ffffff', weight: 'bold', size: 'xl' }] };
+    : { type: 'box', layout: 'vertical', width: '48px', height: '48px', cornerRadius: '24px', flex: 0, backgroundColor: CARD_INK, justifyContent: 'center',
+        contents: [{ type: 'text', text: h.name.charAt(0) || '代', align: 'center', color: '#ffffff', weight: 'bold', size: 'lg' }] };
   return {
     type: 'flex',
     altText: title,
     contents: {
-      type: 'bubble',
+      type: 'bubble', size: 'kilo',
       body: {
-        type: 'box', layout: 'vertical', spacing: 'md',
+        type: 'box', layout: 'vertical', spacing: 'md', paddingAll: '20px',
         contents: [
           { type: 'box', layout: 'horizontal', spacing: 'md', contents: [avatar,
             { type: 'box', layout: 'vertical', justifyContent: 'center', contents: [
-              { type: 'text', text: h.title + '　' + h.name, size: 'sm', weight: 'bold', color: '#0F2A4D', wrap: true },
-              { type: 'text', text: 'BUYMO 副業パートナー（合同会社アイズ）', size: 'xxs', color: '#667085', wrap: true }] }] },
-          { type: 'text', text: title, size: 'lg', weight: 'bold', wrap: true, color: '#0F2A4D' },
-          { type: 'text', text: text, size: 'sm', wrap: true, color: '#475467' }
+              { type: 'text', text: h.title + '　' + h.name, size: 'sm', weight: 'bold', color: CARD_INK, wrap: true },
+              { type: 'text', text: 'BUYMO 副業パートナー（合同会社アイズ）', size: 'xxs', color: CARD_SUB, wrap: true }] }] },
+          { type: 'separator', color: CARD_LINE },
+          { type: 'text', text: title, size: 'lg', weight: 'bold', wrap: true, color: CARD_INK },
+          { type: 'text', text: text, size: 'sm', wrap: true, color: CARD_SUB, lineSpacing: '4px' }
         ]
       },
       footer: cardButtons_(buttons)
