@@ -86,7 +86,7 @@ name + ' 様\n\n' +
 'ご不明な点はこのメールに直接ご返信ください。\n\n' +
 '───────────────────\n' +
 'BUYMO買取センター（運営：合同会社アイズ）\n' +
-'〒971-8138 福島県いわき市若葉台1丁目31-11\n' +
+'〒979-0204 福島県いわき市四倉町細谷字大町1番\n' +
 'BUYMO ｜ https://buymo.me/　Mail ｜ ' + REPLY_TO + '\n';
   try { sendMail_(data.email, subject, body); } catch (e) { Logger.log('sendAutoReply: ' + e.message); }
 }

@@ -54,7 +54,7 @@
 
 ───────────────────
 BUYMO パートナー事業部
-〒971-8138 福島県いわき市若葉台1丁目31-11
+〒979-0204 福島県いわき市四倉町細谷字大町1番
 BUYMO ｜ https://buymo.me/
 パートナー募集 ｜ https://buymo.me/buymo-partner.html
 Mail ｜ kaitori@buymo.me
@@ -168,7 +168,7 @@ name + ' 様\n\n' +
 'それでは、担当者からのご連絡をお待ちくださいませ。\n\n' +
 '───────────────────\n' +
 'BUYMO パートナー事業部\n' +
-'〒971-8138 福島県いわき市若葉台1丁目31-11\n' +
+'〒979-0204 福島県いわき市四倉町細谷字大町1番\n' +
 'BUYMO ｜ https://buymo.me/\n' +
 'パートナー募集 ｜ https://buymo.me/buymo-partner.html\n' +
 'Mail ｜ ' + REPLY_TO + '\n' +
