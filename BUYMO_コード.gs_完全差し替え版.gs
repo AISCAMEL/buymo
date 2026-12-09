@@ -1312,7 +1312,7 @@ function sendSellNextStepMail(name, email, caseId) {
 '  5. 3営業日以内にご指定口座へお振込み\n\n' +
 '  マイページ: ' + MEMBER_PAGE_URL + '\n\n' +
 'ご不明点はこのメールにご返信ください。\n\n' +
-'BUYMO買取センター（運営：合同会社アイズ）\n〒971-8138 福島県いわき市若葉台1丁目31-11\nMail: ' + REPLY_TO + '\n';
+'BUYMO買取センター（運営：合同会社アイズ）\n〒979-0204 福島県いわき市四倉町細谷字大町1番\nMail: ' + REPLY_TO + '\n';
     MailApp.sendEmail({ to: email, subject: '【BUYMO】売却手続きのご案内｜案件 ' + caseId, body: body, name: FROM_NAME, replyTo: REPLY_TO });
   } catch (e) { Logger.log('sendSellNextStepMail: ' + e.message); }
 }
@@ -1509,7 +1509,7 @@ function winbackBody(name, n) {
 '  マイページ: ' + MEMBER_PAGE_URL + '\n\n' +
 '「今は考えていない」という場合は、このメールは破棄してください。\n' +
 '今後のご案内が不要な場合は、お手数ですがこのメールにご返信ください。\n\n' +
-'BUYMO買取センター（運営：合同会社アイズ）\n〒971-8138 福島県いわき市若葉台1丁目31-11\nMail: ' + REPLY_TO + '\n';
+'BUYMO買取センター（運営：合同会社アイズ）\n〒979-0204 福島県いわき市四倉町細谷字大町1番\nMail: ' + REPLY_TO + '\n';
   return body;
 }
 
@@ -2415,7 +2415,7 @@ name + ' 様\n\n' +
 'それでは、マイページでのご登録をお待ちしております。\n\n' +
 '───────────────────\n' +
 'BUYMO買取センター\n' +
-'〒971-8138 福島県いわき市若葉台1丁目31-11\n' +
+'〒979-0204 福島県いわき市四倉町細谷字大町1番\n' +
 'BUYMO ｜ https://buymo.me/\n' +
 'マイページ ｜ ' + MEMBER_PAGE_URL + '\n' +
 'Mail ｜ ' + REPLY_TO + '\n' +
