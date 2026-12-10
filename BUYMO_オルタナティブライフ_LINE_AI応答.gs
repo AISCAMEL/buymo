@@ -996,14 +996,23 @@ function healthReport_(withAI) {
     if (ep.getResponseCode() === 200) {
       var w = JSON.parse(ep.getContentText()), url = w.endpoint || '';
       var tokenOk = url.indexOf('token=' + props.getProperty('WEBHOOK_TOKEN')) >= 0;
-      if (w.active && url.indexOf('script.google.com') >= 0 && tokenOk) add('ok', 'Webhook', 'この GAS に届く設定です');
-      else {
-        var host = url ? url.replace(/^https?:\/\//, '').split(/[\/?#]/)[0] : '';
-        add('ng', 'Webhook', !w.active ? 'Webhook の利用がオフです（AI が返事をしません）'
-          : !url ? 'Webhook URL が未設定です（AI の返事・説明会のカードが止まります）'
-          : url.indexOf('script.google.com') < 0 ? 'Webhook URL が別のサービス（' + host + '）になっています。プロラインなどの連携で書き換わった可能性があります。この GAS の URL に戻すか、連携先からこの GAS へ転送する設定が必要です（AI の返事・説明会のカードが止まります）'
-          : !tokenOk ? 'Webhook URL の ?token= が違います（スクリプトプロパティの WEBHOOK_TOKEN と同じ値にしてください）'
-          : 'Webhook URL が別の場所になっています');
+      var host = url ? url.replace(/^https?:\/\//, '').split(/[\/?#]/)[0] : '';
+      if (!w.active) add('ng', 'Webhook', 'Webhook の利用がオフです（AI が返事をしません）');
+      else if (!url) add('ng', 'Webhook', 'Webhook URL が未設定です（AI の返事・説明会のカードが止まります）');
+      else if (url.indexOf('script.google.com') >= 0) {
+        if (tokenOk) add('ok', 'Webhook', 'この GAS に届く設定です');
+        else add('ng', 'Webhook', 'Webhook URL の ?token= が違います（スクリプトプロパティの WEBHOOK_TOKEN と同じ値にしてください）');
+      } else {
+        // 中継（例：buymo-direct の /api/webhooks/line-relay → プロラインと GAS へ転送）など、GAS 以外の URL。
+        // LINE からテスト送信して、この GAS に正しい合言葉で届いたかを確かめる
+        var before = Date.now();
+        lineFetch_('/v2/bot/channel/webhook/test', 'post', {});
+        Utilities.sleep(3000);
+        var last = String(props.getProperty('LAST_WEBHOOK') || '');
+        var lastAt = Number(last.split(' ')[0]) || 0;
+        if (lastAt >= before && last.indexOf('合言葉不一致') < 0) add('ok', 'Webhook', '中継（' + host + '）を通して、この GAS に届いています');
+        else if (lastAt >= before) add('ng', 'Webhook', '中継（' + host + '）から届いていますが ?token= が違います。中継側の GAS_WEBHOOK_URL の token を、スクリプトプロパティの WEBHOOK_TOKEN と同じにしてください');
+        else add('ng', 'Webhook', 'Webhook URL が別の場所（' + host + '）で、この GAS に届いていません。中継なら転送先（GAS_WEBHOOK_URL）を、そうでなければ Webhook URL をこの GAS に戻してください（AI の返事・説明会のカードが止まります）');
       }
     }
   } catch (e) { add('warn', 'Webhook', '確認できませんでした：' + e.message); }
