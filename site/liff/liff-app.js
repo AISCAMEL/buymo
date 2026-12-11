@@ -57,12 +57,12 @@
   function showEl(el, on) { if (on) el.removeAttribute('hidden'); else el.setAttribute('hidden', ''); }
 
   var toastTimer = null;
-  function toast(msg) {
+  function toast(msg, ms) {
     var el = $('#toast');
     el.textContent = msg;
     el.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.hidden = true; }, 2600);
+    toastTimer = setTimeout(function () { el.hidden = true; }, ms || 2600);
   }
 
   function openUrl(url, external) {
@@ -77,10 +77,15 @@
   function initLiff() {
     var banner = $('#previewBanner');
     if (!CFG.LIFF_ID || !window.liff) {
+      if (CFG.LIFF_ID) banner.textContent = 'LINEの読み込みに失敗しました。資料請求はこのままご利用いただけます（LINEで開き直すと予約も使えます）。';
       banner.hidden = false;
       return Promise.resolve();
     }
-    return liff.init({ liffId: CFG.LIFF_ID }).then(function () {
+    // LINE 側の応答がないまま画面が固まらないよう、15秒で打ち切ってプレビュー表示にする
+    var initTimer;
+    var initLimit = new Promise(function (_, ng) { initTimer = setTimeout(function () { ng(new Error('init_timeout')); }, 15000); });
+    return Promise.race([liff.init({ liffId: CFG.LIFF_ID }), initLimit]).then(function () {
+      clearTimeout(initTimer);
       state.liffReady = true;
       state.inClient = liff.isInClient();
       state.loggedIn = liff.isLoggedIn();
@@ -96,6 +101,7 @@
         ]);
       });
     }).catch(function (err) {
+      clearTimeout(initTimer);
       if (window.console) console.warn('[altlife] LIFF init failed:', err);
       banner.textContent = 'LINE連携を開始できませんでした。資料請求はこのままご利用いただけます。';
       banner.hidden = false;
@@ -451,9 +457,23 @@
     };
   }
 
+  // 通信が返ってこないとき「読み込んでいます…」のまま止まらないよう、時間で打ち切る
+  function fetchT(url, opt, ms) {
+    var ctl = window.AbortController ? new AbortController() : null;
+    if (ctl) opt.signal = ctl.signal;
+    var timer;
+    var limit = new Promise(function (_, ng) {
+      timer = setTimeout(function () { if (ctl) ctl.abort(); ng(new Error('timeout')); }, ms || 25000);
+    });
+    return Promise.race([fetch(url, opt), limit]).then(
+      function (r) { clearTimeout(timer); return r; },
+      function (e) { clearTimeout(timer); throw e; }
+    );
+  }
+
   function sendLead(payload) {
     if (DRY || !CFG.ENDPOINT) return Promise.resolve({ demo: true });
-    return fetch(CFG.ENDPOINT, {
+    return fetchT(CFG.ENDPOINT, {
       method: 'POST',
       mode: 'no-cors',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // プリフライト回避（サイトと同じ）
@@ -741,11 +761,15 @@
         body.accessToken = liff.getAccessToken();
       }
     }
-    return fetch(CFG.SEMINAR_API + (CFG.SEMINAR_API.indexOf('?') < 0 ? '?' : '&') + 'api=seminar', {
+    return fetchT(CFG.SEMINAR_API + (CFG.SEMINAR_API.indexOf('?') < 0 ? '?' : '&') + 'api=seminar', {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // プリフライト回避
       body: JSON.stringify(body)
-    }).then(function (r) { return r.json(); }).then(function (d) {
+    }, action === 'obUpload' ? 90000 : 25000).then(function (r) {
+      // GAS が止まっている・権限エラーなどで HTML が返ったときは、はっきり失敗にする
+      if (!r.ok) throw new Error('http_' + r.status);
+      return r.json();
+    }).then(function (d) {
       if (d.now) sem.offset = d.now - Date.now();
       if (d.config) sem.cfg = d.config;
       if (d.host) sem.host = d.host;
@@ -791,7 +815,12 @@
       sem.loaded = true;
       if (d.ok) sem.res = d.reservation || null;
       // LINE のお知らせの「個別相談の日時を選ぶ」（?view=seminar&c=1）から開いたときは、予約画面から
-      if (sem.wantConsult) { sem.wantConsult = false; if (canConsult()) openConsult(true); }
+      if (sem.wantConsult) {
+        sem.wantConsult = false;
+        if (canConsult()) openConsult(true);
+        // リッチメニューの「個別相談」から、まだ説明会を見ていない人が開いたとき
+        else if (!sem.res || sem.res.status !== '加盟決定') toast('個別相談は、動画説明会（約' + ((sem.cfg && sem.cfg.minutes) || 7) + '分）を見たあとにご予約いただけます', 6000);
+      }
       if (sem.wantSurvey) { sem.wantSurvey = false; sem.consulting = false; }   // LINE の「アンケートに答える」から
       restoreWatch();
       semMessage('');
