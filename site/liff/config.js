@@ -22,7 +22,7 @@ window.ALTLIFE_CONFIG = {
   SEMINAR_API: 'https://script.google.com/macros/s/AKfycbzo97X1a5vzmsZITgeFdvpP97S8xgklpl3KxvJjixPoFSBPuNVN-RvDOXICVEIrel9w/exec',
 
   // つなげる公式LINE（プロバイダー「オルタナティブライフコーチ」の Messaging API チャネル）
-  OA_NAME: '中古車投資ビジネス',
+  OA_NAME: 'オルタナティブライフ',
   // ベーシックID（例: '@123abcde'）。これだけ入れれば、友だち追加・トーク相談の両方に使われる
   OA_BASIC_ID: '@603vfsfd',
   // 友だち追加URL（例: 'https://lin.ee/xxxxxxx'）。あれば友だち追加はこちらを優先

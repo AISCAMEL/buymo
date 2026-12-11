@@ -5,10 +5,14 @@
 <meta name="robots" content="noindex,nofollow" />
 <title>リッチメニュー画像（2500×1686）｜オルタナティブライフ</title>
 <!--
-  LINE公式アカウントのリッチメニュー画像の元データ（副業パートナー募集向け・実写版）。
+  LINE公式アカウント「オルタナティブライフ」（@603vfsfd）のリッチメニュー画像の元データ。
   2500×1686 の範囲を撮って JPEG（1MB以下）で richmenu-large.jpg として保存する。
-  レイアウト：上1（2500×843）＋下3（833/834/833×843）＝ テンプレート「上1・下3」
-  A（上）＝無料の動画説明会（?view=seminar）／B＝スタイル診断／C＝費用・Q&A／D＝トーク相談
+  レイアウト：テンプレート「大・上1・下3」（上 2500×843 ／ 下 833・834・833 × 843）
+    A（上）  ＝ 無料の動画説明会（予約・予約の確認）  → LINEミニアプリ ?view=seminar
+    B（左下）＝ 代表と個別相談（説明会を見た方）      → LINEミニアプリ ?view=seminar&c=1
+    C（中下）＝ しくみ・費用・Q&A・診断              → LINEミニアプリ ?view=home
+    D（右下）＝ トークで質問                          → テキスト送信（AI が返事）
+  タップ領域・リンク先の一覧は BUYMO_LINE_LIFF_オルタナティブライフ_セットアップ.md の「4. リッチメニュー」
 -->
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
@@ -17,37 +21,63 @@
     font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans CJK JP','Noto Sans JP',sans-serif;background:#fff;color:#16202C}
   .top{grid-column:1 / 4;position:relative;overflow:hidden;background:#16202C}
   .top img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 40%}
-  .top::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(22,32,44,.88) 0%,rgba(22,32,44,.7) 42%,rgba(22,32,44,0) 72%)}
-  .txt{position:absolute;z-index:2;left:130px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:34px;color:#fff}
-  .brand{font-size:46px;font-weight:700;letter-spacing:.06em;opacity:.85}
+  .top::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(22,32,44,.92) 0%,rgba(22,32,44,.74) 46%,rgba(22,32,44,0) 76%)}
+  .txt{position:absolute;z-index:2;left:120px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:30px;color:#fff}
+  .brand{font-size:46px;font-weight:700;letter-spacing:.06em;opacity:.88}
   .brand i{font-style:normal;color:#F26B3A}
-  h1{font-size:128px;line-height:1.28;font-weight:800;letter-spacing:.01em}
+  h1{font-size:112px;line-height:1.25;font-weight:800;letter-spacing:.01em}
   h1 em{font-style:normal;color:#FFC94A}
-  .cta{display:inline-flex;align-items:center;gap:22px;align-self:flex-start;background:#F26B3A;color:#fff;font-size:66px;font-weight:800;padding:30px 70px;border-radius:999px}
-  .tile{display:flex;flex-direction:column;justify-content:center;padding:0 80px;gap:22px;border-top:2px solid #E8E4DE}
-  .tile + .tile{border-left:2px solid #E8E4DE}
-  .tile .n{font-size:40px;font-weight:700;letter-spacing:.18em;color:#F26B3A}
-  .tile b{font-size:92px;font-weight:800;line-height:1.2}
-  .tile span{font-size:46px;color:#5A6575;font-weight:500}
-  .tile .ar{font-size:60px;color:#F26B3A;font-weight:700}
+  .cta{display:inline-flex;align-items:center;gap:24px;align-self:flex-start;background:#F26B3A;color:#fff;font-size:66px;font-weight:800;padding:30px 72px 30px 56px;border-radius:999px;box-shadow:0 10px 0 rgba(0,0,0,.22)}
+  .cta svg{width:74px;height:74px;flex:none}
+  .meta{font-size:46px;font-weight:600;opacity:.92}
+  /* 下の3つ */
+  .tile{position:relative;display:flex;flex-direction:column;justify-content:center;padding:0 70px;gap:18px;border-top:4px solid #E8E4DE}
+  .tile + .tile{border-left:4px solid #E8E4DE}
+  .ic{width:120px;height:120px;border-radius:32px;display:flex;align-items:center;justify-content:center;background:#FDEDE6}
+  .ic svg{width:76px;height:76px}
+  .tile b{font-size:84px;font-weight:800;line-height:1.18;letter-spacing:.01em}
+  .tile span{font-size:50px;color:#5A6575;font-weight:600;line-height:1.35}
+  .tag{position:absolute;right:56px;top:56px;font-size:38px;font-weight:700;padding:10px 26px;border-radius:999px;background:#16202C;color:#fff;letter-spacing:.04em}
+  .t1{background:#FFF8EC}
+  .t1 .ic{background:#FFC94A}
   .t3{background:#06C755;color:#fff}
-  .t3 .n,.t3 .ar{color:#fff}
-  .t3 span{color:rgba(255,255,255,.92)}
+  .t3 .ic{background:rgba(255,255,255,.2)}
+  .t3 span{color:rgba(255,255,255,.94)}
+  .t3 .tag{background:#fff;color:#06A046}
 </style>
 </head>
 <body>
 <div class="menu" id="menu">
+  <!-- A：上（2500×843） -->
   <div class="top">
     <img src="photo-top.webp" alt="" />
     <div class="txt">
       <p class="brand">ALTERNATIVE LIFE<i> ・ </i>副業で、車買取。</p>
       <h1>本業はそのまま。<br><em>週末から</em>始める副業。</h1>
-      <p class="cta">▶ 無料の動画説明会を予約</p>
+      <p class="cta"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg>無料の動画説明会を予約</p>
+      <p class="meta">約7分・スマホで視聴 ／ 予約の確認・変更もここから</p>
     </div>
   </div>
-  <div class="tile t1"><p class="n">CHECK</p><b>スタイル診断</b><span>4問・約1分</span><p class="ar">→</p></div>
-  <div class="tile t2"><p class="n">Q&amp;A</p><b>費用・しくみ</b><span>はじめる前の疑問に</span><p class="ar">→</p></div>
-  <div class="tile t3"><p class="n">TALK</p><b>トーク相談</b><span>なんでも気軽に</span><p class="ar">→</p></div>
+  <!-- B：左下（833×843） -->
+  <div class="tile t1">
+    <p class="tag">説明会のあと</p>
+    <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#16202C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8.5 15l2.5 2.5 4.5-4.5"/></svg></div>
+    <b>代表と<br>個別相談</b>
+    <span>30分・オンライン・無料</span>
+  </div>
+  <!-- C：中下（834×843） -->
+  <div class="tile t2">
+    <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#F26B3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.2 9.2a2.9 2.9 0 0 1 5.6 1c0 2-2.8 2.6-2.8 4.3"/><path d="M12 17.6h.01"/></svg></div>
+    <b>しくみ・費用<br>Q&amp;A</b>
+    <span>1分のスタイル診断も</span>
+  </div>
+  <!-- D：右下（833×843） -->
+  <div class="tile t3">
+    <p class="tag">AIがすぐ返事</p>
+    <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg></div>
+    <b>トークで<br>質問する</b>
+    <span>なんでも気軽にどうぞ</span>
+  </div>
 </div>
 </body>
 </html>
