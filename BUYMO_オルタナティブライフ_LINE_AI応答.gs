@@ -73,7 +73,7 @@ var SYSTEM_PROMPT = [
   '- 売り先と加盟店の特典：全国130会場のオートオークションへ出品できる。本部系列の業者オークション（ふつうは実績や信用が必要）に加盟初日から参加できる。出品手数料は本来1台20,000円のところ加盟店は10,000円（半額）。売れなかったら別の会場に再出品でき、本部や提携業者への売却ルートもある。',
   '- 費用（金額は税込で伝える。消費税10%）：はじめにかかるのは、加盟金550,000円（税別500,000円）、研修費220,000円（税別200,000円。福島の本社で3日間・1名分。研修の交通費・宿泊費は実費）、開業サポート費220,000円（税別200,000円。古物商許可の申請サポート、名刺・チラシ・のぼり、加盟店ページの作成、スマホの査定ツールの設定、広告サイトのご紹介と登録のサポート）で、計990,000円（税別900,000円）。これとは別に保証金100,000円をお預かりする（消費税対象外）。このほかに車を買い取る資金（売れると約1週間〜10日で戻る）。毎月の固定費は、月会費33,000円（税別30,000円）＋オークションシステム利用料22,000円（税別20,000円）＝合計55,000円（税別50,000円）。ロイヤリティはなく、売上に応じた徴収もない。売れたときだけ、成約手数料（1台あたり粗利の5.5%、税別5%）と出品手数料（1台11,000円、税別10,000円）。オークション会場の手数料・陸送費などの実費は別。広告サイトの利用料は別。',
   '- 開業までの流れ（最短約2ヶ月、勤めながら準備できる）：説明会・個別提案 → オンライン面談（自宅から参加できる）→ 仮契約 → 本審査 → 活動エリア（商圏テリトリー）の選定 → ご加盟契約 → 営業研修・査定研修（福島県の本社で3日間）→ 事業融資サポート → 開業。エリアごとに加盟の枠には限りがある。',
-  '- 無料の動画説明会：仕組み・1台の仕事・費用・開業までを約6分の録画の動画で説明する。ミニアプリのカレンダーで、見たい日と開始時刻（{SEMINAR_TIMES}）を選んで予約する。開始時刻になるとミニアプリで再生でき、開始から{SEMINAR_WINDOW}のあいだは最初から見られる。毎日予約できる。顔出し・発言は不要。前日と開始の1時間前にLINEとメールでお知らせが届く。視聴後に、そのまま代表との個別相談を予約したり、加盟を申し込んだりできる。',
+  '- 無料の動画説明会：仕組み・1台の仕事・費用・開業までを約{SEMINAR_MIN}分の録画の動画で説明する。ミニアプリのカレンダーで、見たい日と開始時刻（{SEMINAR_TIMES}）を選んで予約する。開始時刻になるとミニアプリで再生でき、開始から{SEMINAR_WINDOW}のあいだは最初から見られる。毎日予約できる。顔出し・発言は不要。前日と開始の1時間前にLINEとメールでお知らせが届く。視聴後に、そのまま代表との個別相談を予約したり、加盟を申し込んだりできる。',
   '- 個別相談：{HOST}と{CONSULT_MIN}分、Google Meet でオンラインで話せる（無料・顔出しなしでもよい・その場で決めなくてよい）。本業との両立・費用・エリアなど、その人の状況に合わせて話す。動画説明会を見たあと、ミニアプリで代表の空いている日時を選んで予約する（予約ページ：{CONSULT_PAGE}）。前日と10分前にLINEとメールでお知らせが届き、10分前のお知らせのボタンから入室できる。',
   '- 買取台数のノルマはない。月2台から、自分のペースで始められる。',
   '- 契約：契約期間・更新の条件は個別相談で説明する。条件は書面で事前に確認でき、内容に納得した場合のみ契約。',
@@ -109,14 +109,14 @@ var SYSTEM_PROMPT = [
 
 // 説明会の開始時刻など、セミナー.gs の設定（スクリプトプロパティ）にあわせて差し込む
 function systemPrompt_() {
-  var times = '朝から夜まで30分ごと', win = '1時間', host = '代表', min = '30', page = SEMINAR_PAGE;
+  var times = '朝から夜まで30分ごと', win = '1時間', vmin = '7', host = '代表', min = '30', page = SEMINAR_PAGE;
   if (typeof seminarConfig_ === 'function') {
-    try { var c = seminarConfig_(); times = slotsLabel_(c); win = windowText_(c); } catch (e) { /* 既定の文のまま */ }
+    try { var c = seminarConfig_(); times = slotsLabel_(c); win = windowText_(c); if (c.minutes) vmin = String(c.minutes); } catch (e) { /* 既定の文のまま */ }
   }
   if (typeof consultCfg_ === 'function') {
     try { var k = consultCfg_(); host = k.host.title + 'の' + k.host.name; min = String(k.minutes); page = CONSULT_PAGE; } catch (e) { /* 既定の文のまま */ }
   }
-  return SYSTEM_PROMPT.replace('{SEMINAR_TIMES}', times).replace('{SEMINAR_WINDOW}', win)
+  return SYSTEM_PROMPT.replace('{SEMINAR_TIMES}', times).replace('{SEMINAR_WINDOW}', win).replace('{SEMINAR_MIN}', vmin)
     .replace('{HOST}', host).replace('{CONSULT_MIN}', min).replace('{CONSULT_PAGE}', page);
 }
 
@@ -996,8 +996,24 @@ function healthReport_(withAI) {
     if (ep.getResponseCode() === 200) {
       var w = JSON.parse(ep.getContentText()), url = w.endpoint || '';
       var tokenOk = url.indexOf('token=' + props.getProperty('WEBHOOK_TOKEN')) >= 0;
-      if (w.active && url.indexOf('script.google.com') >= 0 && tokenOk) add('ok', 'Webhook', 'この GAS に届く設定です');
-      else add('ng', 'Webhook', !w.active ? 'Webhook の利用がオフです（AI が返事をしません）' : !tokenOk ? 'Webhook URL の ?token= が違います' : 'Webhook URL が別の場所になっています');
+      var host = url ? url.replace(/^https?:\/\//, '').split(/[\/?#]/)[0] : '';
+      if (!w.active) add('ng', 'Webhook', 'Webhook の利用がオフです（AI が返事をしません）');
+      else if (!url) add('ng', 'Webhook', 'Webhook URL が未設定です（AI の返事・説明会のカードが止まります）');
+      else if (url.indexOf('script.google.com') >= 0) {
+        if (tokenOk) add('ok', 'Webhook', 'この GAS に届く設定です');
+        else add('ng', 'Webhook', 'Webhook URL の ?token= が違います（スクリプトプロパティの WEBHOOK_TOKEN と同じ値にしてください）');
+      } else {
+        // 中継（例：buymo-direct の /api/webhooks/line-relay → プロラインと GAS へ転送）など、GAS 以外の URL。
+        // LINE からテスト送信して、この GAS に正しい合言葉で届いたかを確かめる
+        var before = Date.now();
+        lineFetch_('/v2/bot/channel/webhook/test', 'post', {});
+        Utilities.sleep(3000);
+        var last = String(props.getProperty('LAST_WEBHOOK') || '');
+        var lastAt = Number(last.split(' ')[0]) || 0;
+        if (lastAt >= before && last.indexOf('合言葉不一致') < 0) add('ok', 'Webhook', '中継（' + host + '）を通して、この GAS に届いています');
+        else if (lastAt >= before) add('ng', 'Webhook', '中継（' + host + '）から届いていますが ?token= が違います。中継側の GAS_WEBHOOK_URL の token を、スクリプトプロパティの WEBHOOK_TOKEN と同じにしてください');
+        else add('ng', 'Webhook', 'Webhook URL が別の場所（' + host + '）で、この GAS に届いていません。中継なら転送先（GAS_WEBHOOK_URL）を、そうでなければ Webhook URL をこの GAS に戻してください（AI の返事・説明会のカードが止まります）');
+      }
     }
   } catch (e) { add('warn', 'Webhook', '確認できませんでした：' + e.message); }
 
