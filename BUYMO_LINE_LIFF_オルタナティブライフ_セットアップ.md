@@ -153,7 +153,7 @@ OA_BASIC_ID: '@xxxxxxxx',
 | A（上） | 本業はそのまま。週末から始める副業。／▶無料の動画説明会を予約 | リンク | `https://miniapp.line.me/2012192113-CdcRu3Vi?view=seminar` | x0 y0 w2500 h843 |
 | B（左下） | 代表と個別相談（30分・オンライン・無料）／説明会のあと | リンク | `https://miniapp.line.me/2012192113-CdcRu3Vi?view=seminar&c=1` | x0 y843 w833 h843 |
 | C（中下） | しくみ・費用 Q&A ／1分のスタイル診断も | リンク | `https://miniapp.line.me/2012192113-CdcRu3Vi?view=home&sec=faq` | x833 y843 w834 h843 |
-| D（右下） | トークで質問する／AIがすぐ返事 | テキスト | `副業パートナーについて相談したいです` | x1667 y843 w833 h843 |
+| D（右下） | トークで質問する／すぐにお返事 | テキスト | `副業パートナーについて相談したいです` | x1667 y843 w833 h843 |
 
 - LIFF ID `2012192113-CdcRu3Vi` と `https://miniapp.line.me/` は `site/liff/config.js`（LIFF_ID・LIFF_URL_BASE）と LINE Developers の LINEミニアプリ チャネル（チャネルID 2012192113）で確認済みの値です。LIFF ID を作り直したときは、この表と config.js を両方直してください
 - リンクのアクションラベル（読み上げ用・20文字以内）：A `動画説明会を予約`／B `個別相談を予約`／C `しくみ・費用・Q&A`
