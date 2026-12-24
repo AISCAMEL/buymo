@@ -28,7 +28,7 @@ window.ALTLIFE_CONFIG = {
   // 友だち追加URL（例: 'https://lin.ee/xxxxxxx'）。あれば友だち追加はこちらを優先
   OA_URL: '',
 
-  PARTNER_URL: 'https://buymo.me/buymo-partner.html',
+  PARTNER_URL: 'https://buymo.me/lp/fc',
   PORTAL_URL: 'https://buymo.me/portal-login.html',
   SITE_URL: 'https://buymo.me/',
   PRIVACY_URL: 'https://buymo.me/privacy.html',
