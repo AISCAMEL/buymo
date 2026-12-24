@@ -22,7 +22,7 @@ window.HQ = (function () {
      ・auctionRate …… オークション成約手数料（粗利 × 率）
      ============================================================ */
   var FEES = {
-    franchiseMonthly: 30000, // 加盟店 月額（積立）標準額
+    franchiseMonthly: 55000, // 加盟店 月額（税別）＝月会費33,000＋オークションシステム利用料22,000
     auctionSystemFee: 10000, // オークション 出品代行費（税抜）※旧システム利用料を¥10,000に統合
     directHqFee: 30000,      // 直販 本部手数料（一律・税抜）
     auctionRate: 0.05,       // オークション 成約手数料＝粗利 × 5%
@@ -730,7 +730,7 @@ window.HQ = (function () {
     window.__gsMenu = flat || [];
     window.__gsRole = role;
     var isP = (role === 'partner');
-    var portalUrl = 'portal-login.html';
+    var portalUrl = isP ? 'partner-login.html' : 'https://buymo.me/login?redirect=/admin';
 
     // ヘッダーに ボタンを差し込む（ログアウトの直前）
     var cont = document.querySelector('.portal-header .container');

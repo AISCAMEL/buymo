@@ -1,0 +1,5 @@
+# 公開サイトに載せないもの（社内手順・GASのソース・テスト・生成ツール）
+gas
+tests
+tools
+README.md

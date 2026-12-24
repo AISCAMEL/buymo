@@ -48,10 +48,8 @@ var OPENROUTER_MODEL  = 'anthropic/claude-haiku-4-5';
 
 // テスト送信として本番シート/通知から隔離する送信元アドレス (小文字比較)
 // Script Properties に TEST_EMAILS (カンマ区切り) を設定すればこの既定に追加できる
-var TEST_EMAILS_DEFAULT = [
-  'info@aisjaltd.com',
-  'test@buymo.me'
-];
+// 公開ファイルに登録メールを書かないため、既定は空。必ず Script Properties の TEST_EMAILS に設定する
+var TEST_EMAILS_DEFAULT = [];
 
 // ▼ Asana 連携 (Phase 4)
 var ASANA_PROJECT_ID       = '1213180032186617';   // 「車買取案件」プロジェクト
@@ -2918,7 +2916,7 @@ function testAsana() {
 function testAsAdmin() {
   var fake = { postData: { contents: JSON.stringify({
     type: 'buymo_lead',
-    name: '管理者テスト', email: 'info@aisjaltd.com',
+    name: '管理者テスト', email: TEST_EMAILS_DEFAULT[0] || getProp('TEST_EMAILS').split(',')[0],
     car: 'テスト送信 - 隔離されるはず',
     source: 'testAsAdmin'
   }) }};
