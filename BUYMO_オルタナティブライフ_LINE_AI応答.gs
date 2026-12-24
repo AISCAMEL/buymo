@@ -32,7 +32,7 @@
    ============================================================ */
 
 var APP_URL = 'https://miniapp.line.me/2012192113-CdcRu3Vi';   // ミニアプリ「オルタナティブライフ」
-var PARTNER_URL = 'https://buymo.me/buymo-partner.html';
+var PARTNER_URL = 'https://buymo.me/lp/fc';
 var SITE_URL = 'https://buymo.me/';
 var DEFAULT_MODEL = 'anthropic/claude-haiku-4-5';   // OpenRouter のとき
 var CLAUDE_DEFAULT_MODEL = 'claude-opus-5-5';        // Claude API に直接つなぐとき
