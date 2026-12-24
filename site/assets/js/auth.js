@@ -1,8 +1,9 @@
 /* ============================================================
    BUYMO 認証（フロント）
-   - 業務ページ（本部/加盟店）にログインゲートをかける
-   - ログインはメールアドレスの許可リスト方式（パスワード不要・サーバー不要）
-     許可メールは下の STAFF_HQ / STAFF_PARTNER を編集して追加する
+   - 業務ページにログインゲートをかける
+   - 本部のログインは閉鎖（2026-12-24）。本部は https://buymo.me/login（管理者アカウント）を使う
+   - 加盟店は、本部が発行したメール＋パスワード（GAS「加盟店アカウント」）で確認する
+   - このファイルは公開される。メールアドレスなどの登録情報は書かないこと
    - 会員（お客様）マイページは別方式（member 側で GAS の authcheck を使用）
    ============================================================ */
 window.AUTH = (function () {
@@ -18,32 +19,9 @@ window.AUTH = (function () {
   function role() { var s = get(); return s ? s.role : null; }
   function token() { var s = get(); return s ? s.token : ''; }
 
-  function home(r) { return r === 'partner' ? 'partner-flow.html' : (r === 'member' ? 'member.html' : 'hq-today.html'); }
+  var HQ_LOGIN = 'https://buymo.me/login?redirect=/admin';
+  function home(r) { return r === 'partner' ? 'partner-flow.html' : (r === 'member' ? 'member.html' : HQ_LOGIN); }
 
-  /* 本部/加盟店の許可メール（ここに追加するだけでログインできます）
-     ※ メールアドレス方式・パスワード不要。小文字で記載。 */
-  var STAFF_HQ = ['info@aisjaltd.com', 'kaitori@buymo.me', 'test@buymo.me'];
-  /* 本部スタッフ（本部の画面に入れるが、お金の画面＝請求書・支払い管理は見られない）。小文字で記載。
-     例：var STAFF_HQ_STAFF = ['staff1@buymo.me', 'staff2@buymo.me']; */
-  var STAFF_HQ_STAFF = [];
-  /* 加盟店：メール → 担当店名。
-     本部が案件をこの「店名」に割り当てると、その店のアカウントだけに案件が表示されます。
-     店名は本部の「加盟店管理」の店名と一致させること（既定：いわき店/郡山店/仙台店）。 */
-  var STAFF_PARTNER = {
-    'iwaki@buymo.test': 'いわき店',
-    'koriyama@buymo.test': '郡山店',
-    'sendai@buymo.test': '仙台店'
-  };
-
-  function staffRoleOf(email) {
-    email = String(email || '').trim().toLowerCase();
-    if (STAFF_HQ.indexOf(email) >= 0 || STAFF_HQ_STAFF.indexOf(email) >= 0) return 'hq';
-    if (Object.prototype.hasOwnProperty.call(STAFF_PARTNER, email)) return 'partner';
-    return null;
-  }
-  function partnerStoreOf(email) { return STAFF_PARTNER[String(email || '').trim().toLowerCase()] || ''; }
-
-  // 本部/加盟店ログイン（メール許可リストで判定。サーバー不要）
   // JSONP（GASからログイン結果を受け取る）
   function jsonp(url, cb) {
     var name = '__buymo_cb_' + Math.random().toString(36).slice(2);
@@ -55,32 +33,22 @@ window.AUTH = (function () {
     (document.body || document.documentElement).appendChild(s);
     setTimeout(function () { if (!done) { s.onerror(); } }, 12000);
   }
-  function levelOf(email) { return STAFF_HQ_STAFF.indexOf(String(email || '').trim().toLowerCase()) >= 0 ? 'staff' : 'admin'; }
-  function setSession(eff, email, store) {
-    set({ token: 'staff-' + Math.random().toString(36).slice(2), role: eff, level: eff === 'hq' ? levelOf(email) : '', name: email, email: email, store: store || '', exp: now() + TTL });
-    try { localStorage.setItem('buymo_role', eff); localStorage.setItem('buymo_who', store || ''); } catch (e) {}
+  function setSession(email, store) {
+    set({ token: 'staff-' + Math.random().toString(36).slice(2), role: 'partner', level: '', name: email, email: email, store: store || '', exp: now() + TTL });
+    try { localStorage.setItem('buymo_role', 'partner'); localStorage.setItem('buymo_who', store || ''); } catch (e) {}
   }
 
-  // 本部/加盟店ログイン
-  //  1) 本部（STAFF_HQ）＝メールのみ  2) 既存テスト加盟店（STAFF_PARTNER）＝メールのみ
-  //  3) それ以外＝GAS「加盟店アカウント」でメール＋パスワード検証（退会はブロック）
+  // 加盟店ログイン：GAS「加盟店アカウント」でメール＋パスワードを検証（退会はブロック）
   function login(email, pw, r, cb) {
     email = (email || '').trim();
     pw = (pw || '').trim();
+    if (r === 'hq') { cb(false, 'この本部ログインは閉鎖しました。https://buymo.me/login からログインしてください。'); return; }
     if (!email) { cb(false, 'メールアドレスを入力してください'); return; }
-    var role = staffRoleOf(email);
-    if (role) {
-      if (r === 'hq' && role !== 'hq') { cb(false, '本部権限がありません。「加盟店でログイン」をご利用ください。'); return; }
-      var eff = (r === 'partner' && role === 'hq') ? 'partner' : role; // 本部は加盟店ページも閲覧可
-      setSession(eff, email, (eff === 'partner') ? partnerStoreOf(email) : '');
-      cb(true); return;
-    }
     // GAS管理の加盟店アカウント（メール＋パスワード）
-    if (r === 'hq') { cb(false, '本部権限がありません。「加盟店でログイン」をご利用ください。'); return; }
     if (!ENDPOINT) { cb(false, '登録されていないメールアドレスです。本部にご確認ください。'); return; }
     if (!pw) { cb(false, 'パスワードを入力してください（本部発行のパスワード）。'); return; }
     jsonp(ENDPOINT + '?action=partner_login&email=' + encodeURIComponent(email) + '&pw=' + encodeURIComponent(pw), function (res) {
-      if (res && res.ok) { setSession('partner', email, res.store || ''); cb(true); return; }
+      if (res && res.ok) { setSession(email, res.store || ''); cb(true); return; }
       var reason = res && res.reason;
       var msg = reason === 'withdrawn' ? 'このアカウントは退会済みのためログインできません。本部にご確認ください。'
         : reason === 'badpw' ? 'パスワードが違います。もう一度お試しください。'
@@ -105,14 +73,15 @@ window.AUTH = (function () {
     return s.role === req;
   }
   // 入口（ログイン画面）は、本部・加盟店・お客様で分けている
-  function loginPage(req) { return req === 'hq' || req === 'hqadmin' ? 'hq-login.html' : req === 'partner' ? 'partner-login.html' : 'portal-login.html'; }
+  function loginPage(req) { return req === 'hq' || req === 'hqadmin' ? HQ_LOGIN : req === 'partner' ? 'partner-login.html' : 'portal-login.html'; }
   function guard(req) {
     var s = get();
     if (allowed(s, req)) return true;
     if (s) { location.replace(home(s.role)); }     // ログイン済だが権限不足→自分のホームへ
     else {                                         // 未ログイン→その画面の入口へ（ログインしたら元の画面に戻る）
       var here = location.pathname.split('/').pop() + location.search;
-      location.replace(loginPage(req) + (here ? '?next=' + encodeURIComponent(here) : ''));
+      var page = loginPage(req);
+      location.replace(page === HQ_LOGIN ? page : page + (here ? '?next=' + encodeURIComponent(here) : ''));
     }
     return false;
   }
@@ -120,7 +89,7 @@ window.AUTH = (function () {
   // ログアウトリンクの共通処理
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('.portal-logout,[data-logout]');
-    if (a) { e.preventDefault(); var r = role(); logout(); location.replace(r === 'hq' ? 'hq-login.html' : r === 'partner' ? 'partner-login.html' : 'portal-login.html'); }
+    if (a) { e.preventDefault(); var r = role(); logout(); location.replace(r === 'hq' ? HQ_LOGIN : r === 'partner' ? 'partner-login.html' : 'portal-login.html'); }
   });
 
   // 本部の管理者か（スタッフは false）。お金の画面・数字の表示を出し分けるのに使う

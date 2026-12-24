@@ -23,7 +23,7 @@
   function rec(name) {
     if (!db[name]) {
       var s = stores.filter(function (x) { return x.name === name; })[0] || {};
-      var defMonthly = (window.HQ && HQ.FEES && HQ.FEES.franchiseMonthly) || 30000;
+      var defMonthly = (window.HQ && HQ.FEES && HQ.FEES.franchiseMonthly) || 55000;
       db[name] = { joinDate: s.joinDate || '', years: 5, monthly: defMonthly, payments: [] };
     }
     if (!db[name].payments) db[name].payments = [];
@@ -252,7 +252,7 @@
           ? '乙は、本契約締結時に、加盟金として金 <b>' + yen(initFee) + '</b>（税込）を甲の指定する方法により支払う。加盟金は、理由の如何を問わず返還しない。'
           : '本契約における加盟金（初期費用）は発生しない。')],
       ['月額費用・積立',
-        '乙は、甲に対し、本契約期間中、月額 <b>' + yen(c.monthly) + '</b>（税込）を、毎月 <b>' + esc(payday) + '</b> までに甲の指定する口座へ支払う。契約期間全体の支払総額は <b>' + yen(c.contractTotal) + '</b>（' + yen(c.monthly) + ' × ' + c.totalMonths + 'ヶ月）となる。振込手数料は乙の負担とする。'],
+        '乙は、甲に対し、本契約期間中、月額 <b>' + yen(c.monthly) + '</b>（税別。消費税を加えて支払う）を、毎月 <b>' + esc(payday) + '</b> までに甲の指定する口座へ支払う。契約期間全体の支払総額は <b>' + yen(c.contractTotal) + '</b>（税別。' + yen(c.monthly) + ' × ' + c.totalMonths + 'ヶ月）となる。振込手数料は乙の負担とする。'],
       ['中途解約',
         '乙が契約期間の途中で本契約を解約する場合、乙は、解約時点における残存期間分（残存月数 × 月額）に相当する額を、違約金として一括して甲に支払う。すなわち、契約支払総額から既払金を控除した残額（＝ 契約総額 − 既払金）を、解約日から10日以内に甲の指定する口座へ一括して支払う。既に支払われた金員は返還しない。' +
         (penalty && penalty !== 'なし' ? '　なお、前記に加え、別途違約金として ' + esc(penalty) + ' を申し受ける。' : '')],
@@ -322,8 +322,8 @@
       '<tr><td class="lbl">営業区域・商圏</td><td>' + esc(territory || '（別途書面により定める）') + '（重複付与なし）</td></tr>' +
       '<tr><td class="lbl">契約期間</td><td>' + fmt(c.join) + ' 〜 ' + fmt(c.expire) + '（' + (c.years || '—') + '年 / ' + c.totalMonths + 'ヶ月）</td></tr>' +
       '<tr><td class="lbl">加盟金</td><td>' + (initFee > 0 ? yen(initFee) + '（税込・返還なし）' : 'なし') + '</td></tr>' +
-      '<tr><td class="lbl">月額費用</td><td>' + yen(c.monthly) + '（税込）／毎月 ' + esc(payday) + ' 支払</td></tr>' +
-      '<tr><td class="lbl">支払総額</td><td>' + yen(c.contractTotal) + '</td></tr>' +
+      '<tr><td class="lbl">月額費用</td><td>' + yen(c.monthly) + '（税別）／毎月 ' + esc(payday) + ' 支払</td></tr>' +
+      '<tr><td class="lbl">支払総額</td><td>' + yen(c.contractTotal) + '（税別）</td></tr>' +
       '<tr><td class="lbl">中途解約時</td><td>残存期間分を一括請求（＝契約総額 − 既払金）</td></tr>' +
       '<tr><td class="lbl">オークション手数料</td><td>出品代行手数料 ' + yen(FEES.auctionSystemFee) + '／件 ＋ 成約手数料（粗利×' + aucRate + '％）</td></tr>' +
       '<tr><td class="lbl">クレーム対応</td><td>一次＝本部／二次＝加盟店。利益返還時は本部手数料を返還し、返還額・ペナルティ等は加盟店負担</td></tr>' +

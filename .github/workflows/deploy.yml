@@ -28,3 +28,8 @@ jobs:
             **/.git*/**
             **/node_modules/**
             **/.DS_Store
+            gas/**
+            tests/**
+            tools/**
+            README.md
+            .vercelignore
